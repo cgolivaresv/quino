@@ -185,6 +185,7 @@ tarjeta('datos','Actualizar y ampliar datos','botones','El botón trae los sorte
   b.onclick=()=>{b.disabled=true; m.textContent='Buscando sorteos nuevos…'; fetch('actualizar',{method:'POST'}).then(async r=>{if(r.status===501||r.status===404) throw new Error('Abre el tablero con py servidor.py para usar este botón.'); const j=await r.json(); if(!r.ok) throw new Error(j.error); if(j.nuevos){m.textContent=`Se agregaron ${j.nuevos} sorteos. Recargando…`; setTimeout(()=>location.reload(),1200);} else m.textContent='No hay sorteos nuevos.';}).catch(x=>m.textContent='No se pudo actualizar: '+x.message).finally(()=>b.disabled=false);};},{porTipo:false});
 
 /* ---------- modelo ---------- */
+pestana('modelo','Modelo');
 let informeModelo=null, anotadas=[];
 Promise.all([fetch('data/modelo.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
   fetch('data/predicciones.csv',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'')]).then(([j,t])=>{informeModelo=j||false; anotadas=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/).slice(1).map(l=>l.split(';')); dash.draw('modelo'); dash.draw('marcador');});
