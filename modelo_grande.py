@@ -2,8 +2,10 @@
 
     py -m pip install numpy      (una sola vez)
     py modelo_grande.py
+    py modelo_grande.py --maximo    (agrega una red de 6,5 millones; tarda varios minutos)
 """
 import json
+import sys
 
 try:
     import numpy as np
@@ -89,8 +91,11 @@ def principal():
     print(f"{x.shape[-1]} variables por número. Se entrena con {len(y) - PRUEBA} sorteos y se examina con {PRUEBA}.\n")
     print(f"{'Parámetros':>12} {'Sorteos vistos':>16} {'Sorteos nuevos':>16}")
     tabla = []
-    for capas in TAMANOS:
-        puntuar, cuantos = entrenar(pasado[:-PRUEBA], y[:-PRUEBA], capas)
+    pruebas = [(capas, 30) for capas in TAMANOS]
+    if "--maximo" in sys.argv:
+        pruebas.append(((2048, 2048, 1024), 12))
+    for capas, vueltas in pruebas:
+        puntuar, cuantos = entrenar(pasado[:-PRUEBA], y[:-PRUEBA], capas, vueltas)
         visto = resumen(aciertos(puntuar(pasado[:-PRUEBA]), y[:-PRUEBA]))["promedio"]
         nuevo = resumen(aciertos(puntuar(pasado[-PRUEBA:]), y[-PRUEBA:]))
         tabla.append({"parametros": cuantos, "vistos": visto, "nuevos": nuevo["promedio"]})

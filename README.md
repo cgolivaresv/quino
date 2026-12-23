@@ -2,6 +2,8 @@
 
 Tablero de análisis de los sorteos del Kino (2020–2026). Datos de kinohistorico.cl, que no es el sitio oficial de Lotería.
 
+La explicación completa está en la pestaña **Teoría** y el resumen de lo hecho en [BITACORA.md](BITACORA.md).
+
 ## Verlo en tu PC (PowerShell)
 
     cd $HOME\proyectos\quino
@@ -51,6 +53,7 @@ Con el servidor encendido, http://localhost:8000/pruebas.html revisa los cálcul
 
 - `index.html`, `tema.css`: la página
 - `app.js`, `ideas.js`: análisis, juegos y gráficos
+- `teoria.js`: la pestaña Teoría
 - `datos.js`: carga `data/kino.csv`
 - `servidor.py`: sirve la página y atiende el botón de actualizar
 - `vendor/`: D3, incluido para funcionar sin internet
