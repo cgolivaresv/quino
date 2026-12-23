@@ -28,6 +28,9 @@ Cualquiera en tu red podrá ver el tablero. En el teléfono se puede «Agregar a
 
     py modelo.py          entrena y propone 14 números para el próximo sorteo (tarda menos de un minuto)
 
+    py -m pip install numpy      (una sola vez)
+    py modelo_grande.py          compara redes de distinto tamaño
+
 Cada propuesta queda en `data/predicciones.csv`. Ningún modelo cambia la probabilidad de un sorteo al azar.
 
 ## Pruebas

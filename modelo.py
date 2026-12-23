@@ -183,14 +183,14 @@ def resumen(aciertos):
 
 
 def anotar(sorteo, fecha, numeros, modelo, ruta=DATOS / "predicciones.csv"):
-    """Guarda la predicción. La primera de cada sorteo no se reemplaza."""
+    """Guarda la predicción. La primera de cada modelo y sorteo no se reemplaza."""
     if ruta.exists():
         with open(ruta, encoding="utf-8-sig", newline="") as f:
             previas = list(csv.reader(f, delimiter=";"))[1:]
     else:
         previas = []
     for x in previas:
-        if int(x[0]) == sorteo:
+        if int(x[0]) == sorteo and x[2] == modelo:
             return [int(n) for n in x[3].split()]
     previas.append([str(sorteo), fecha.isoformat(), modelo, " ".join(map(str, numeros))])
     with open(ruta, "w", encoding="utf-8-sig", newline="") as f:
@@ -215,7 +215,7 @@ def principal():
     print(f"Examen final de {elegido} en {PRUEBA} sorteos que no se usaron para elegirlo...")
     examen = resumen(evaluar(MODELOS[elegido], filas, sorteos, corte, n))
     puntos = entrenar(MODELOS[elegido], filas, sorteos, n)(filas[n])
-    numeros = anotar(numero, fecha, elegir(puntos), elegido)
+    numeros = anotar(numero, fecha, elegir(puntos), "Modelo base")
     informe = {"sorteo": numero, "fecha": fecha.isoformat(), "modelo": elegido, "numeros": numeros,
                "validacion": validacion, "examen": examen,
                "probabilidades": {str(i): round(p, 4) for i, p in zip(NUMEROS, puntos)}}

@@ -193,8 +193,12 @@ tarjeta('modelo','Números del modelo','modelo','Lo que propone el modelo entren
   el(e,'p',`Sorteo ${j.sorteo} (${j.fecha.split('-').reverse().join('-')}), ${j.modelo}:`); balls(el(e,'p'),j.numeros);
   if(d3.max(a,r=>r.s)>=j.sorteo) nota(e,'Ese sorteo ya se jugó. Ejecuta py modelo.py para el siguiente.');
   const x=j.examen; table(e,['Examen final','Resultado'],[['Sorteos que no vio',x.sorteos],['Aciertos promedio',x.promedio.toFixed(2)],['Al azar',`${x.azar} (normal entre ${x.azar_desde.toFixed(2)} y ${x.azar_hasta.toFixed(2)})`],['¿Le gana al azar?',x.promedio>x.azar_hasta?'En esta prueba sí; confírmalo con predicciones nuevas':'No']]);},{porTipo:false});
+let grande=null;
+fetch('data/modelo_grande.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{grande=j||false; dash.draw('tamanos');});
+tarjeta('modelo','Más parámetros','tamanos','Compara redes cada vez más grandes. Si «vistos» sube y «nuevos» no, la red está memorizando. Se calcula con py modelo_grande.py.',(e)=>{const j=grande; if(!j){nota(e,j===false?'En PowerShell, dentro de la carpeta quino: py -m pip install numpy y luego py modelo_grande.py':'Cargando…');return;}
+  table(e,['Parámetros','Aciertos en sorteos vistos','En sorteos nuevos'],j.tabla.map(f=>[nf(f.parametros),f.vistos.toFixed(2),f.nuevos.toFixed(2)])); nota(e,`Al azar: 7.84. Red grande para el sorteo ${j.sorteo}:`); balls(el(e,'p'),j.numeros);},{porTipo:false});
 tarjeta('modelo','Marcador de predicciones','marcador','Cada predicción anotada frente a lo que salió. Es la prueba más limpia, porque se anota antes del sorteo.',(e,a)=>{if(!anotadas.length){nota(e,'Sin predicciones anotadas.');return;}
-  const real=new Map(a.filter(r=>r.c==='Kino').map(r=>[r.s,r.n])), hechos=[]; table(e,['Sorteo','Propuesta','Aciertos'],anotadas.slice().reverse().map(x=>{const n=x[3].split(' ').map(Number), r=real.get(+x[0]), h=r?n.filter(v=>r.includes(v)).length:null; if(h!=null) hechos.push(h); return [x[0],x[3],h==null?'Pendiente':h];}));
+  const real=new Map(a.filter(r=>r.c==='Kino').map(r=>[r.s,r.n])), hechos=[]; table(e,['Sorteo','Modelo','Propuesta','Aciertos'],anotadas.slice().reverse().map(x=>{const n=x[3].split(' ').map(Number), r=real.get(+x[0]), h=r?n.filter(v=>r.includes(v)).length:null; if(h!=null) hechos.push(h); return [x[0],x[2],x[3],h==null?'Pendiente':h];}));
   if(hechos.length) el(e,'p',`Promedio: ${media(hechos).toFixed(2)} en ${hechos.length} sorteos (al azar, 7.84).`);},{porTipo:false});
 
 /* ---------- comparar períodos ---------- */

@@ -63,7 +63,7 @@ class Pruebas(unittest.TestCase):
         sorteos = modelo.cargar(self.tmp / "kino.csv")
         numero, fecha = modelo.proximo(sorteos)
         modelo.anotar(numero, fecha, list(range(1, 15)), "a", ruta)
-        self.assertEqual(modelo.anotar(numero, fecha, list(range(12, 26)), "b", ruta), list(range(1, 15)))
+        self.assertEqual(modelo.anotar(numero, fecha, list(range(12, 26)), "a", ruta), list(range(1, 15)))
 
     def test_base_de_datos(self):
         db = crear(self.tmp)
