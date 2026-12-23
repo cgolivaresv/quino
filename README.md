@@ -31,6 +31,8 @@ Cualquiera en tu red podrá ver el tablero. En el teléfono se puede «Agregar a
     py -m pip install numpy      (una sola vez)
     py modelo_grande.py          compara redes de distinto tamaño
 
+Tus números fijos están en `data/mis_numeros.txt`; `py modelo.py` los anota en el marcador junto a las propuestas.
+
 Cada propuesta queda en `data/predicciones.csv`. Ningún modelo cambia la probabilidad de un sorteo al azar.
 
 ## Pruebas

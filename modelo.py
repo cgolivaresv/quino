@@ -216,6 +216,10 @@ def principal():
     examen = resumen(evaluar(MODELOS[elegido], filas, sorteos, corte, n))
     puntos = entrenar(MODELOS[elegido], filas, sorteos, n)(filas[n])
     numeros = anotar(numero, fecha, elegir(puntos), "Modelo base")
+    propios = DATOS / "mis_numeros.txt"
+    if propios.exists():
+        mios = sorted(int(v) for v in propios.read_text(encoding="utf-8").split())
+        anotar(numero, fecha, mios, "Mis números")
     informe = {"sorteo": numero, "fecha": fecha.isoformat(), "modelo": elegido, "numeros": numeros,
                "validacion": validacion, "examen": examen,
                "probabilidades": {str(i): round(p, 4) for i, p in zip(NUMEROS, puntos)}}
