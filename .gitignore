@@ -1,2 +1,4 @@
 __pycache__/
 *.tmp
+data/kino.db
+data/verificacion.json

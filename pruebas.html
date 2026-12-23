@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Pruebas</title>
+<style>body{font-family:sans-serif;padding:16px}iframe{width:1000px;height:600px;position:absolute;left:-9999px}</style>
+<h1>Pruebas de cálculo</h1><p id="resumen">Probando…</p><ul id="lista"></ul>
+<iframe src="index.html" title="tablero"></iframe>
+<script>
+const casos=[
+ ['Combinaciones posibles','C(25,14)===4457400'],
+ ['Las probabilidades de acertar suman 1','Math.abs(d3.sum(d3.range(0,15),prob)-1)<1e-9'],
+ ['La distribución de la suma suma 1','Math.abs(d3.sum(distSuma())-1)<1e-9'],
+ ['La suma esperada es 182','Math.abs(d3.sum(distSuma(),(p,s)=>p*s)-182)<1e-6'],
+ ['Coleccionista: probabilidad acumulada llega a 1','Math.abs(cdfTodos(60)-1)<1e-9 && Math.abs(cdfTodos(1))<1e-9'],
+ ['Un sorteo tiene 14 números distintos','new Set(deal(rng(1))).size===14'],
+ ['Contar bits','bits(mascara([1,2,25]))===3'],
+ ['Maxtrío','maxTrio([mascara([1,2,3]),mascara([1,2,3,4])]).max===2'],
+ ['Hay datos cargados','rows().length>5000']];
+const f=document.querySelector('iframe');
+f.onload=()=>setTimeout(()=>{let mal=0; for(const [nombre,codigo] of casos){let ok=false; try{ok=f.contentWindow.eval(codigo)===true;}catch(e){} if(!ok) mal++;
+ const li=document.createElement('li'); li.textContent=(ok?'✔ ':'✘ ')+nombre; document.querySelector('#lista').appendChild(li);}
+ document.querySelector('#resumen').textContent=mal?`${mal} pruebas fallaron`:`Las ${casos.length} pruebas pasaron`;},1500);
+</script>

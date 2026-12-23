@@ -8,3 +8,10 @@ body{margin:0 auto;padding:16px;max-width:1100px;background:var(--color-bg);colo
 svg text{fill:var(--color-fg);font-size:12px}
 input,select,button{font:inherit;color:var(--color-fg);background:var(--color-panel)}
 .kn-tip{position:absolute;z-index:5;pointer-events:none;background:var(--color-fg);color:var(--color-bg);padding:2px 8px;border-radius:4px;font-size:12px;white-space:nowrap}
+.kn-formas{display:flex;flex-wrap:wrap;gap:12px}.kn-formas figure{margin:0}
+.kn-mini{display:grid;grid-template-columns:repeat(5,14px);gap:2px}.kn-mini span{height:14px;border-radius:3px;border:1px solid var(--color-border-line)}.kn-mini span.kn-si{background:#3b6fd4}
+.kn-barras div{display:grid;grid-template-columns:24px 1fr 40px;gap:6px;align-items:center;font-size:12px}.kn-barras i{display:block;height:9px;background:#3b6fd4;border-radius:3px}
+.kn-55 button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg)}
+.kn-55 button{padding:4px}
+progress{width:100%}
+.kn input[type=number]{width:8em}

@@ -54,3 +54,5 @@ def actualizar(descargar=bajar, ruta=CSV):
 
 if __name__ == "__main__":
     actualizar()
+    from verificar import verificar
+    verificar()

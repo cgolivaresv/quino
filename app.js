@@ -141,7 +141,8 @@ function fisher(y){const n=y.length,m=Math.floor((n-1)/2); if(m<5) return {p:1,p
   let sum=0,best=0,bj=1; for(let j=2;j<=m;j++){let re=0,im=0; for(let t=0;t<n;t++){const k=(j*t)%n, v=y[t]-mean; re+=v*cs[k]; im+=v*sn[k];} const I=re*re+im*im; sum+=I; if(I>best){best=I;bj=j;}}
   const g=sum?best/sum:0; return {p:Math.min(1,(m-1)*Math.pow(1-g,m-1)),period:n/bj};}
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-function battery(x){return cache('bat',()=>{
+const battery=x=>cache('bat',()=>bateria(x));
+function bateria(x){
   const t=[], n=x.length, add=(fam,label,p)=>t.push({fam,label,p});
   const c=count(x), ex=n*P; add('Frecuencias','Reparto entre los 25 números',chiP(d3.sum(N,k=>(c[k]-ex)**2/ex)*24/11,24));
   const h=Math.floor(n/2), c1=count(x.slice(0,h)), c2=count(x.slice(h));
@@ -151,7 +152,7 @@ function battery(x){return cache('bat',()=>{
   const g=d3.groups(x,r=>new Date(r.t).getUTCDay()).filter(d=>d[1].length>=10); if(g.length>1){const used=g.flatMap(d=>d[1]), cu=count(used); let s=0; g.forEach(([,v])=>{const cv=count(v); N.forEach(k=>{const e=cu[k]*v.length/used.length; if(e) s+=(cv[k]-e)**2/e;});}); add('Día de la semana','Diferencias según el día',chiP(s*24/11,24*(g.length-1)));}
   const tr=trend(x); if(tr) add('Ganadores','Tendencia de los ganadores',tr.p);
   const s=t.slice().sort((a,b)=>a.p-b.p), m=s.length; let min=1; for(let i=m-1;i>=0;i--){min=Math.min(min,s[i].p*m/(i+1)); s[i].q=min; s[i].bonf=Math.min(1,s[i].p*m);}
-  return s;});}
+  return s;}
 const famState=list=>list.some(d=>d.q<.05)?2:list.some(d=>d.p<.05)?1:0;
 function families(x){return d3.groups(battery(x),d=>d.fam).map(([fam,l])=>({fam,n:l.length,low:l.filter(d=>d.p<.05).length,min:d3.min(l,d=>d.p),s:famState(l)}));}
 
@@ -287,7 +288,7 @@ free('parecidos',(e,a)=>{const d=cache('near',()=>{const m=a.map(r=>r.n.reduce((
   table(e,['Coinciden','Resultado A','Resultado B'],d.out.slice(0,8).map(([k,p,q])=>[k,`${p.s} ${p.c} (${p.f})`,`${q.s} ${q.c} (${q.f})`]));
   el(e,'p','Compara todos los resultados de todos los tipos, sin filtros.','kn-sub');});
 free('cobertura',(e,a)=>{const u=new Set(a.map(r=>sorted(r).join())).size, pr=1-Math.exp(-a.length*(a.length-1)/(2*TOTAL));
-  table(e,['Medida','Valor'],[['Resultados en los 6 años',a.length],['Combinaciones distintas',u],['Parte del total posible (4.457.400)',pct(u/TOTAL,3)],['Repeticiones exactas observadas',a.length-u],['Probabilidad de ver al menos una repetición',pct(pr)]]);});
+  table(e,['Medida','Valor'],[['Resultados guardados',a.length],['Combinaciones distintas',u],['Parte del total posible (4.457.400)',pct(u/TOTAL,3)],['Repeticiones exactas observadas',a.length-u],['Probabilidad de ver al menos una repetición',pct(pr)]]);});
 free('similitud',(e,a)=>{const by=d3.group(inPer(a),r=>r.s), acc=new Map(); by.forEach(l=>{const k=l.find(r=>r.c==='Kino'); if(!k) return; l.forEach(r=>{if(r===k) return; const v=acc.get(r.c)||[]; v.push(r.n.filter(n=>k.n.includes(n)).length); acc.set(r.c,v);});});
   table(e,['Comparado con Kino','Fechas','Números en común (promedio)','Veredicto'],[...acc].map(([c,v])=>{const z=(d3.mean(v)-14*P)/Math.sqrt(HV/v.length); return [c,v.length,d3.mean(v).toFixed(2),light(pz(z)*acc.size<.05?2:pz(z)<.05?1:0)];})); el(e,'p','Por azar, dos sorteos comparten en promedio 7,84 números.','kn-sub');});
 free('tiposh',(e,a)=>{const l=byType(a), pool=l.flatMap(d=>d[1]), cp=count(pool); let s=0; l.forEach(([,x])=>{const c=count(x); N.forEach(k=>{const ex=cp[k]*x.length/pool.length; if(ex) s+=(c[k]-ex)**2/ex;});});
@@ -306,7 +307,7 @@ free('ficha',(e,a)=>{const x=sel(); if(!x){wait(e);return;} const c=count(x), r=
 const store={get(k){try{return JSON.parse(localStorage.getItem('kino-'+k))||store.m[k]||[];}catch(e){return store.m[k]||[];}},set(k,v){store.m[k]=v; try{localStorage.setItem('kino-'+k,JSON.stringify(v));}catch(e){}},m:{}};
 const del=(k,i,names_)=>{const b=document.createElement('button'); b.type='button'; b.className='kn-btn'; b.textContent='Quitar'; b.onclick=()=>{const v=store.get(k); v.splice(i,1); store.set(k,v); names_.forEach(n=>dash.draw(n));}; return b;};
 free('mios',(e,a)=>{const v=store.get('cartones'); if(!v.length){el(e,'p','Aún no tienes cartones guardados. Arma uno en «Prueba tu combinación» y pulsa «Guardar cartón».','kn-sub');return;}
-  table(e,['Cartón','Mejor en 6 años','Veces con 10 o más','Últimos 6 resultados (aciertos)',''],v.map((c,i)=>{const h=a.map(r=>r.n.filter(n=>c.includes(n)).length); return [c.join(' '),d3.max(h),h.filter(k=>k>=10).length,a.slice(-6).map((r,j)=>`${r.s}: ${h[h.length-6+j]}`).join(' · '),del('cartones',i,['mios'])];}));});
+  table(e,['Cartón','Mejor resultado','Veces con 10 o más','Últimos 6 resultados (aciertos)',''],v.map((c,i)=>{const h=a.map(r=>r.n.filter(n=>c.includes(n)).length); return [c.join(' '),d3.max(h),h.filter(k=>k>=10).length,a.slice(-6).map((r,j)=>`${r.s}: ${h[h.length-6+j]}`).join(' · '),del('cartones',i,['mios'])];}));});
 free('exactas',(e)=>{const k=[14,13,12,11,10]; table(e,['Aciertos','Probabilidad por sorteo','Es decir, 1 en'],k.map(v=>{const p=C(14,v)*C(11,14-v)/C(25,14); return [v,(100*p).toPrecision(3)+'%',Math.round(1/p).toLocaleString('es-CL')];}));});
 free('ensorteos',(e)=>{const n=Math.max(1,+($('.kn-nsort')?.value||156));
   table(e,['Acertar',`Al menos una vez en ${n} sorteos`],[14,13,12,11,10].map(v=>{let p=0; for(let k=v;k<=14;k++) p+=C(14,k)*C(11,14-k)/C(25,14); const q=-Math.expm1(n*Math.log1p(-p)); return [v+' o más',q<.001?q.toExponential(1):pct(q)];})); el(e,'p','Jugando un cartón por sorteo, una sola categoría. Tres sorteos por semana son unos 156 al año.','kn-sub');});

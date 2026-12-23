@@ -2,18 +2,35 @@
 
 Tablero de análisis de los sorteos del Kino (2020–2026). Datos de kinohistorico.cl, que no es el sitio oficial de Lotería.
 
-## Verlo en localhost (PowerShell, en tu PC)
+## Verlo en tu PC (PowerShell)
 
     cd $HOME\proyectos\quino
-    py -m http.server 8000 --bind 127.0.0.1
+    py servidor.py
 
 Abrir http://localhost:8000. Se detiene con Ctrl+C. También sirve `.\iniciar.cmd`.
+No cierres la ventana mientras lo uses.
 
-## Agregar sorteos nuevos
+## Verlo en el teléfono (misma Wi-Fi)
 
-    py actualizar.py
+    py servidor.py --red
 
-## Respaldar cambios
+La ventana muestra la dirección para el teléfono. Si Windows pregunta, permite solo redes privadas.
+Cualquiera en tu red podrá ver el tablero. En el teléfono se puede «Agregar a pantalla de inicio», pero la copia sin conexión solo funciona en localhost.
+
+## Datos (PowerShell)
+
+    py actualizar.py      sorteos nuevos (o el botón «Actualizar ahora» en la pestaña Datos)
+    py historia.py        sorteos anteriores a diciembre de 2020, si la fuente los tiene
+    py verificar.py       contrasta con data/segunda_fuente.csv
+    py basedatos.py       crea data/kino.db (SQLite)
+
+## Pruebas
+
+    py pruebas.py         programas de datos
+
+Con el servidor encendido, http://localhost:8000/pruebas.html revisa los cálculos de la página.
+
+## Respaldar cambios (PowerShell)
 
     git add -A
     git commit -m "Describe el cambio"
@@ -22,6 +39,7 @@ Abrir http://localhost:8000. Se detiene con Ctrl+C. También sirve `.\iniciar.cm
 ## Archivos
 
 - `index.html`, `tema.css`: la página
-- `app.js`: análisis y gráficos
+- `app.js`, `ideas.js`: análisis, juegos y gráficos
 - `datos.js`: carga `data/kino.csv`
+- `servidor.py`: sirve la página y atiende el botón de actualizar
 - `vendor/`: D3, incluido para funcionar sin internet
