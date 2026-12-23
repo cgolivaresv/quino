@@ -24,6 +24,12 @@ Cualquiera en tu red podrá ver el tablero. En el teléfono se puede «Agregar a
     py verificar.py       contrasta con data/segunda_fuente.csv
     py basedatos.py       crea data/kino.db (SQLite)
 
+## Modelo
+
+    py modelo.py          entrena y propone 14 números para el próximo sorteo (tarda menos de un minuto)
+
+Cada propuesta queda en `data/predicciones.csv`. Ningún modelo cambia la probabilidad de un sorteo al azar.
+
 ## Pruebas
 
     py pruebas.py         programas de datos

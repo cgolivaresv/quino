@@ -184,6 +184,18 @@ tarjeta('datos','Cambios de reglas','reglas','Desde y hasta cuándo aparece cada
 tarjeta('datos','Actualizar y ampliar datos','botones','El botón trae los sorteos nuevos. Para sumar sorteos anteriores ejecuta py historia.py; para consultas, py basedatos.py.',(e)=>{const b=el(e,'button','Actualizar ahora','kn-btn'); b.type='button'; const m=el(e,'p','','kn-sub'); m.setAttribute('aria-live','polite');
   b.onclick=()=>{b.disabled=true; m.textContent='Buscando sorteos nuevos…'; fetch('actualizar',{method:'POST'}).then(async r=>{if(r.status===501||r.status===404) throw new Error('Abre el tablero con py servidor.py para usar este botón.'); const j=await r.json(); if(!r.ok) throw new Error(j.error); if(j.nuevos){m.textContent=`Se agregaron ${j.nuevos} sorteos. Recargando…`; setTimeout(()=>location.reload(),1200);} else m.textContent='No hay sorteos nuevos.';}).catch(x=>m.textContent='No se pudo actualizar: '+x.message).finally(()=>b.disabled=false);};},{porTipo:false});
 
+/* ---------- modelo ---------- */
+let informeModelo=null, anotadas=[];
+Promise.all([fetch('data/modelo.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('data/predicciones.csv',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'')]).then(([j,t])=>{informeModelo=j||false; anotadas=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/).slice(1).map(l=>l.split(';')); dash.draw('modelo'); dash.draw('marcador');});
+tarjeta('modelo','Números del modelo','modelo','Lo que propone el modelo entrenado. Para recalcular, ejecuta py modelo.py después de actualizar los datos.',(e,a)=>{const j=informeModelo; if(!j){nota(e,j===false?'Aún no hay resultado. En PowerShell, dentro de la carpeta quino, ejecuta: py modelo.py':'Cargando…');return;}
+  el(e,'p',`Sorteo ${j.sorteo} (${j.fecha.split('-').reverse().join('-')}), ${j.modelo}:`); balls(el(e,'p'),j.numeros);
+  if(d3.max(a,r=>r.s)>=j.sorteo) nota(e,'Ese sorteo ya se jugó. Ejecuta py modelo.py para el siguiente.');
+  const x=j.examen; table(e,['Examen final','Resultado'],[['Sorteos que no vio',x.sorteos],['Aciertos promedio',x.promedio.toFixed(2)],['Al azar',`${x.azar} (normal entre ${x.azar_desde.toFixed(2)} y ${x.azar_hasta.toFixed(2)})`],['¿Le gana al azar?',x.promedio>x.azar_hasta?'En esta prueba sí; confírmalo con predicciones nuevas':'No']]);},{porTipo:false});
+tarjeta('modelo','Marcador de predicciones','marcador','Cada predicción anotada frente a lo que salió. Es la prueba más limpia, porque se anota antes del sorteo.',(e,a)=>{if(!anotadas.length){nota(e,'Sin predicciones anotadas.');return;}
+  const real=new Map(a.filter(r=>r.c==='Kino').map(r=>[r.s,r.n])), hechos=[]; table(e,['Sorteo','Propuesta','Aciertos'],anotadas.slice().reverse().map(x=>{const n=x[3].split(' ').map(Number), r=real.get(+x[0]), h=r?n.filter(v=>r.includes(v)).length:null; if(h!=null) hechos.push(h); return [x[0],x[3],h==null?'Pendiente':h];}));
+  if(hechos.length) el(e,'p',`Promedio: ${media(hechos).toFixed(2)} en ${hechos.length} sorteos (al azar, 7.84).`);},{porTipo:false});
+
 /* ---------- comparar períodos ---------- */
 tarjeta('tiempo','Comparar dos períodos','periodos','El mismo análisis en dos tramos, lado a lado. Usa el tipo elegido arriba.',(e,a)=>{const x=a.filter(r=>r.c===cat), años=[...new Set(x.map(r=>r.y))].sort(); const A=$('.kn-pa'), B=$('.kn-pb');
   if(A.options.length!==años.length){A.innerHTML=opciones(años.map(v=>[v,v]),años.at(-2)); B.innerHTML=opciones(años.map(v=>[v,v]),años.at(-1));}
@@ -245,5 +257,5 @@ tarjeta('mios','Respaldar tus cartones','respaldo','Descarga cartones, bitácora
   const pone=(s,x)=>{const n=$(s); if(n&&x!=null) n.value=x;}; pone('.kn-per',per); pone('.kn-grp',grp); if(from!=null) pone('.kn-from',new Date(from).toISOString().slice(0,10)); if(to!=null) pone('.kn-to',new Date(to).toISOString().slice(0,10));
   if(v.simple){$('.kn-simple-t').checked=true; $('.kn').classList.add('kn-simple');}
   const b=document.querySelector(`.kn-tabbtn[data-t="${v.tab}"]`); if(b) setTimeout(()=>b.click(),0);})();
-const juegosBtn=document.querySelector('.kn-tabbtn[data-t="juegos"]'); document.querySelectorAll('.kn-tabbtn').forEach(b=>{if(b!==juegosBtn) b.addEventListener('click',()=>juegosBtn.setAttribute('aria-pressed','false'));});
+const todas=[...document.querySelectorAll('.kn-tabbtn')]; todas.forEach(b=>b.addEventListener('click',()=>todas.forEach(o=>o.setAttribute('aria-pressed',o===b))));
 if('serviceWorker' in navigator && location.protocol==='http:') navigator.serviceWorker.register('sw.js').catch(()=>{});

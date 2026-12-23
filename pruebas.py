@@ -5,6 +5,7 @@ from pathlib import Path
 from actualizar import actualizar
 from basedatos import crear
 from historia import historia
+import modelo
 from verificar import leer, verificar
 
 DATOS = Path(__file__).resolve().parent / "data"
@@ -50,6 +51,19 @@ class Pruebas(unittest.TestCase):
         r = verificar(self.tmp)
         self.assertEqual(r["revisados"], r["iguales"] + len(r["diferencias"]))
         self.assertTrue(all(d["fuente_incompleta"] for d in r["diferencias"]))
+
+    def test_modelo_no_mira_el_futuro(self):
+        sorteos = modelo.cargar(self.tmp / "kino.csv")[:130]
+        cambiados = sorteos[:120] + [{**s, "numeros": frozenset(range(1, 15))} for s in sorteos[120:]]
+        fecha = modelo.proximo(sorteos)[1]
+        self.assertEqual(modelo.variables(sorteos, fecha)[120], modelo.variables(cambiados, fecha)[120])
+
+    def test_prediccion_no_se_reemplaza(self):
+        ruta = self.tmp / "predicciones.csv"
+        sorteos = modelo.cargar(self.tmp / "kino.csv")
+        numero, fecha = modelo.proximo(sorteos)
+        modelo.anotar(numero, fecha, list(range(1, 15)), "a", ruta)
+        self.assertEqual(modelo.anotar(numero, fecha, list(range(12, 26)), "b", ruta), list(range(1, 15)))
 
     def test_base_de_datos(self):
         db = crear(self.tmp)
