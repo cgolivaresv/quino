@@ -1,0 +1,37 @@
+name: Publicar sitio
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 12 * * 1,4,6"   # lunes, jueves y sábado: día siguiente a cada sorteo
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publicar:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Traer sorteos nuevos
+        continue-on-error: true
+        run: python actualizar.py
+      - name: Calcular el modelo
+        run: python modelo.py
+      - run: python publicar.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4

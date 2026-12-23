@@ -26,6 +26,11 @@ Cualquiera en tu red podrá ver el tablero. En el teléfono se puede «Agregar a
     py verificar.py       contrasta con data/segunda_fuente.csv
     py basedatos.py       crea data/kino.db (SQLite)
 
+## Sitio público (GitHub Pages)
+
+Con el repositorio público y Settings > Pages > Source = «GitHub Actions», cada cambio en `main` publica el sitio.
+También se vuelve a publicar lunes, jueves y sábado, intentando traer el sorteo nuevo. La versión pública no muestra tus números.
+
 ## Modelo
 
     py modelo.py          entrena y propone 14 números para el próximo sorteo (tarda menos de un minuto)
